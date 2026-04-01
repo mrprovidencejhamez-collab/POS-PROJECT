@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern POS System</title>
+    <!-- Boxicons for Modern Icons -->
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/pos.css">
+    <link rel="stylesheet" href="css/inventory.css">
+    <link rel="stylesheet" href="css/history.css">
+</head>
+<div id="login-screen" class="login-screen active">
+    <div class="login-card">
+        <div class="login-header">
+            <i class='bx bx-store-alt text-primary' style="font-size: 48px;"></i>
+            <h2>Welcome Back</h2>
+            <p class="text-secondary">Please sign in to your SmartPOS account</p>
+        </div>
+        <form id="login-form">
+            <div class="form-group">
+                <label>Username</label>
+                <div class="input-with-icon">
+                    <i class='bx bx-user'></i>
+                    <input type="text" id="login-username" class="form-control" placeholder="Input Username" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <div class="input-with-icon">
+                    <i class='bx bx-lock-alt'></i>
+                    <input type="password" id="login-password" class="form-control" placeholder="Input Password"
+                        required>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary w-full mt-2" id="btn-login">Sign In</button>
+            <div class="demo-hints mt-3 text-center text-sm text-secondary">
+                Demo Accounts:<br>
+                <strong>admin</strong> / 1234 (Manager)<br>
+                <strong>cashier</strong> / 1234 (Cashier)
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="app-container" id="app-container" style="display: none;">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <i class='bx bx-store-alt'></i>
+            <span>BIGBREW Sta. Rosa</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" data-view="pos">
+                <i class='bx bx-calculator'></i>
+                <span>POS</span>
+            </a>
+            <a href="#" class="nav-item" data-view="inventory">
+                <i class='bx bx-box'></i>
+                <span>Inventory</span>
+            </a>
+            <a href="#" class="nav-item" data-view="history">
+                <i class='bx bx-history'></i>
+                <span>Sales History</span>
+            </a>
+            <a href="#" class="nav-item" data-view="settings">
+                <i class='bx bx-cog'></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="user-avatar" id="sidebar-avatar">A</div>
+                <div class="user-info">
+                    <span class="user-name" id="sidebar-username">Admin</span>
+                    <span class="user-role" id="sidebar-role">Manager</span>
+                </div>
+            </div>
+            <button class="btn btn-secondary w-full mt-2 text-danger" id="btn-logout">
+                <i class='bx bx-log-out'></i> Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        <!-- Topbar -->
+        <header class="topbar">
+            <div class="topbar-search">
+                <div class="search-box">
+                    <i class='bx bx-search'></i>
+                    <input type="text" id="global-search" placeholder="Search products, orders...">
+                </div>
+            </div>
+            <div class="topbar-actions">
+                <div class="datetime-display" id="datetime-display">
+                    Mon, Oct 24, 10:30 AM
+                </div>
+                <button class="icon-toggle" id="theme-toggle" title="Toggle Dark Mode">
+                    <i class='bx bx-moon'></i>
+                </button>
+                <button class="icon-toggle" title="Notifications">
+                    <i class='bx bx-bell'></i>
+                    <span class="badge">3</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Views Container -->
+        <div class="views-container">
+            <!-- POS View -->
+            <section id="view-pos" class="view-section active">
+                <div class="pos-layout">
+                    <!-- Left: Product Grid -->
+                    <div class="pos-products">
+                        <div class="products-header">
+                            <div class="category-filters" id="pos-categories">
+                                <button class="category-btn active" data-cat="all">All Items</button>
+                            </div>
+                        </div>
+                        <div class="products-grid" id="pos-product-grid">
+                            <!-- Products rendered here -->
+                        </div>
+                    </div>
+
+                    <!-- Right: Cart Panel -->
+                    <div class="pos-cart">
+                        <div class="cart-header">
+                            <h3>Current Order</h3>
+                            <button class="btn-icon text-danger" id="btn-clear-cart" title="Clear Cart">
+                                <i class='bx bx-trash'></i>
+                            </button>
+                        </div>
+                        <div class="cart-items" id="cart-items-container">
+                            <!-- Cart Items rendered here -->
+                            <div class="empty-cart-message">
+                                <i class='bx bx-cart'></i>
+                                <p>Cart is empty</p>
+                            </div>
+                        </div>
+
+                        <!-- Cart Totals & Checkout -->
+                        <div class="cart-checkout">
+                            <div class="cart-summary">
+                                <div class="summary-row">
+                                    <span>Subtotal</span>
+                                    <span id="cart-subtotal">₱0.00</span>
+                                </div>
+                                <div class="summary-row text-primary interactive" id="btn-apply-discount">
+                                    <span>Discount</span>
+                                    <span id="cart-discount">-₱0.00</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>Tax (12%)</span>
+                                    <span id="cart-tax">₱0.00</span>
+                                </div>
+                                <div class="summary-row total-row">
+                                    <span>Total</span>
+                                    <span id="cart-total" class="text-primary">₱0.00</span>
+                                </div>
+                            </div>
+                            <div class="checkout-actions">
+                                <button class="btn btn-secondary w-half" id="btn-hold-order">Hold Order</button>
+                                <button class="btn btn-primary w-full" id="btn-checkout">Checkout <i
+                                        class='bx bx-right-arrow-alt'></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Inventory View -->
+            <section id="view-inventory" class="view-section">
+                <div class="view-header">
+                    <h2>Inventory Management</h2>
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary" id="btn-manage-categories">
+                            <i class='bx bx-purchase-tag-alt'></i> Categories
+                        </button>
+                        <button class="btn btn-danger" id="btn-clear-inventory">
+                            <i class='bx bx-trash'></i> Clear All
+                        </button>
+                        <button class="btn btn-primary" id="btn-add-product">
+                            <i class='bx bx-plus'></i> Add Product
+                        </button>
+                    </div>
+                </div>
+                <div class="inventory-controls">
+                    <div class="search-box">
+                        <i class='bx bx-search'></i>
+                        <input type="text" id="inventory-search" placeholder="Search inventory...">
+                    </div>
+                    <select id="inventory-category-filter" class="form-control">
+                        <option value="all">All Categories</option>
+                    </select>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table" id="inventory-table">
+                        <thead>
+                            <tr>
+                                <th>Image</th>
+                                <th>Product Name</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Inventory items rendered here -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Sales History View -->
+            <section id="view-history" class="view-section">
+                <div class="view-header">
+                    <h2>Sales History</h2>
+                    <div class="date-filter">
+                        <input type="date" class="form-control" id="history-date">
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-primary-light text-primary"><i class='bx bx-money'></i></div>
+                        <div class="stat-details">
+                            <h3>Total Sales</h3>
+                            <p id="stat-total-sales">₱0.00</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon bg-success-light text-success"><i class='bx bx-receipt'></i></div>
+                        <div class="stat-details">
+                            <h3>Transactions</h3>
+                            <p id="stat-transactions">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon bg-warning-light text-warning"><i class='bx bx-box'></i></div>
+                        <div class="stat-details">
+                            <h3>Items Sold</h3>
+                            <p id="stat-items-sold">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="history-list mt-4">
+                    <h3>Recent Transactions</h3>
+                    <div class="table-responsive">
+                        <table class="data-table" id="history-table">
+                            <thead>
+                                <tr>
+                                    <th>Receipt No.</th>
+                                    <th>Date & Time</th>
+                                    <th>Items</th>
+                                    <th>Total Amount</th>
+                                    <th>Payment</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- History rendered here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings View -->
+            <section id="view-settings" class="view-section">
+                <div class="view-header">
+                    <h2>System Settings</h2>
+                </div>
+                <div class="settings-grid">
+                    <div class="settings-card">
+                        <h3>Store Details</h3>
+                        <div class="form-group">
+                            <label>Store Name</label>
+                            <input type="text" id="setting-store-name" class="form-control" value="Modern POS Store">
+                        </div>
+                        <div class="form-group">
+                            <label>Store Address</label>
+                            <textarea id="setting-store-address"
+                                class="form-control">123 Example Street, City</textarea>
+                        </div>
+                        <button class="btn btn-primary mt-2" id="btn-save-settings">Save Details</button>
+                    </div>
+                    <div class="settings-card">
+                        <h3>Data Management</h3>
+                        <p class="text-sm text-secondary mb-3">Reset the application data to empty state. A backup Excel
+                            copy will be downloaded before wiping.</p>
+                        <button class="btn btn-danger w-full" id="btn-factory-reset">
+                            <i class='bx bx-reset'></i> Export Data to Excel and Reset
+                        </button>
+                    </div>
+                    <div class="settings-card">
+                        <h3>Preferences</h3>
+                        <div class="form-group">
+                            <label>Tax Rate (%)</label>
+                            <input type="number" id="setting-tax-rate" class="form-control" value="12">
+                        </div>
+                        <div class="form-group">
+                            <label>Currency Symbol</label>
+                            <input type="text" id="setting-currency" class="form-control" value="₱">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+</div>
+
+<!-- Modals go here -->
+
+<!-- Checkout Modal -->
+<div class="modal" id="modal-checkout">
+    <div class="modal-content modal-lg">
+        <div class="modal-header">
+            <h2>Complete Payment</h2>
+            <button class="btn-close modal-close"><i class='bx bx-x'></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="checkout-grid">
+                <div class="payment-methods">
+                    <h3>Payment Method</h3>
+                    <div class="method-options">
+                        <button class="method-btn active" data-method="Cash"><i class='bx bx-money'></i> Cash</button>
+                        <button class="method-btn" data-method="Card"><i class='bx bx-credit-card'></i> Card</button>
+                        <button class="method-btn" data-method="GCash"><i class='bx bx-mobile'></i> GCash</button>
+                        <button class="method-btn" data-method="Mixed"><i class='bx bx-wallet'></i> Mixed</button>
+                    </div>
+                    <div class="amount-input-group mt-3" id="cash-input-group">
+                        <label>Amount Received</label>
+                        <div class="input-with-currency">
+                            <span class="currency-prefix">₱</span>
+                            <input type="number" id="checkout-cash-received" class="form-control input-large"
+                                placeholder="0.00">
+                        </div>
+
+                        <!-- Quick amount buttons -->
+                        <div class="quick-amounts mt-2" id="quick-amounts-container">
+                            <!-- Generated dynamically based on total -->
+                        </div>
+                    </div>
+                </div>
+                <div class="payment-summary bg-light p-3 border-radius">
+                    <div class="summary-row text-lg">
+                        <span>Amount Due</span>
+                        <span class="text-primary font-bold" id="checkout-amount-due">₱0.00</span>
+                    </div>
+                    <hr>
+                    <div class="summary-row text-lg">
+                        <span>Change</span>
+                        <span class="text-success font-bold" id="checkout-change">₱0.00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary modal-close">Cancel</button>
+            <button class="btn btn-primary" id="btn-process-payment" disabled>Proceed</button>
+        </div>
+    </div>
+</div>
+
+<!-- Product Modal (Add/Edit) -->
+<div class="modal" id="modal-product">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="modal-product-title">Add Product</h2>
+            <button class="btn-close modal-close"><i class='bx bx-x'></i></button>
+        </div>
+        <div class="modal-body">
+            <form id="product-form">
+                <input type="hidden" id="product-id">
+                <div class="form-group image-upload-group">
+                    <label>Product Image</label>
+                    <div class="image-dropzone" id="image-dropzone">
+                        <i class='bx bx-cloud-upload'></i>
+                        <span>Drag and drop image here or click to browse</span>
+                        <input type="file" id="product-image-file" accept="image/*" class="d-none">
+                        <img id="product-image-preview" src="" alt="Preview" class="d-none">
+                    </div>
+                    <!-- We'll store a Base64 string here for local demo -->
+                    <input type="hidden" id="product-image-base64">
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label>Product Name</label>
+                        <input type="text" id="product-name" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Barcode</label>
+                        <div class="input-with-icon">
+                            <i class='bx bx-barcode'></i>
+                            <input type="text" id="product-barcode" class="form-control"
+                                placeholder="Scan or type barcode">
+                        </div>
+                    </div>
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label>Category</label>
+                        <input type="text" id="product-category" class="form-control" list="category-list" required>
+                        <datalist id="category-list">
+                            <option value="Beverages">
+                            <option value="Snacks">
+                            <option value="Meals">
+                            <option value="Desserts">
+                        </datalist>
+                    </div>
+                    <div class="form-group">
+                        <label>Stock Quantity</label>
+                        <input type="number" id="product-stock" class="form-control" min="0" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Price</label>
+                    <div class="input-with-currency">
+                        <span class="currency-prefix">₱</span>
+                        <input type="number" id="product-price" class="form-control" min="0" step="0.01" required>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary modal-close">Cancel</button>
+            <button class="btn btn-primary" id="btn-save-product">Save Product</button>
+        </div>
+    </div>
+</div>
+
+<!-- Discount Modal -->
+<div class="modal" id="modal-discount">
+    <div class="modal-content modal-sm">
+        <div class="modal-header">
+            <h2>Apply Discount</h2>
+            <button class="btn-close modal-close"><i class='bx bx-x'></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="discount-type-tabs mb-3">
+                <button class="tab-btn active" data-type="percent">% Percentage</button>
+                <button class="tab-btn" data-type="fixed">₱ Fixed Amount</button>
+            </div>
+            <div class="form-group">
+                <label>Discount Value</label>
+                <input type="number" id="discount-value" class="form-control" min="0" step="0.01" value="0">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" id="btn-remove-discount">Remove</button>
+            <button class="btn btn-primary" id="btn-confirm-discount">Apply</button>
+        </div>
+    </div>
+</div>
+
+<!-- Receipt Modal (Print View) -->
+<div class="modal" id="modal-receipt">
+    <div class="modal-content modal-sm receipt-modal">
+        <div class="modal-header disable-print">
+            <h2>Receipt</h2>
+            <button class="btn-close modal-close"><i class='bx bx-x'></i></button>
+        </div>
+        <div class="modal-body">
+            <!-- Thermal Receipt Layout -->
+            <div class="receipt-paper" id="receipt-content">
+                <div class="receipt-header text-center">
+                    <h2 id="receipt-store-name">SmartPOS Store</h2>
+                    <p id="receipt-store-address" class="text-sm">123 Example Street</p>
+                    <p class="text-sm">Tel: 555-0123</p>
+                    <div class="receipt-divider"></div>
+                    <p class="text-sm">Receipt #: <span id="receipt-id"></span></p>
+                    <p class="text-sm">Date: <span id="receipt-date"></span></p>
+                </div>
+                <div class="receipt-divider"></div>
+                <table class="receipt-items w-full">
+                    <thead>
+                        <tr>
+                            <th class="text-left">Item</th>
+                            <th class="text-center">Qty</th>
+                            <th class="text-right">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="receipt-items-body">
+                        <!-- dynamic -->
+                    </tbody>
+                </table>
+                <div class="receipt-divider"></div>
+                <div class="receipt-summary">
+                    <div class="flex-between">
+                        <span>Subtotal</span>
+                        <span id="receipt-subtotal"></span>
+                    </div>
+                    <div class="flex-between" id="receipt-discount-row">
+                        <span>Discount</span>
+                        <span id="receipt-discount"></span>
+                    </div>
+                    <div class="flex-between">
+                        <span>Tax (12%)</span>
+                        <span id="receipt-tax"></span>
+                    </div>
+                    <div class="flex-between text-bold text-lg mt-1">
+                        <span>TOTAL</span>
+                        <span id="receipt-total"></span>
+                    </div>
+                </div>
+                <div class="receipt-divider"></div>
+                <div class="receipt-payment">
+                    <div class="flex-between">
+                        <span>Payment (<span id="receipt-method">Cash</span>)</span>
+                        <span id="receipt-amount-paid"></span>
+                    </div>
+                    <div class="flex-between">
+                        <span>Change</span>
+                        <span id="receipt-change"></span>
+                    </div>
+                </div>
+                <div class="receipt-divider"></div>
+                <div class="receipt-footer text-center mt-2">
+                    <p class="text-bold">Thank You!</p>
+                    <p class="text-sm">Please come again</p>
+                    <svg id="barcode"></svg>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer disable-print">
+            <button class="btn btn-secondary modal-close">Close</button>
+            <button class="btn btn-primary" onclick="window.print()"><i class='bx bx-printer'></i> Print
+                Receipt</button>
+        </div>
+    </div>
+</div>
+
+<!-- Categories Modal -->
+<div class="modal" id="modal-categories">
+    <div class="modal-content modal-sm">
+        <div class="modal-header">
+            <h2>Manage Categories</h2>
+            <button class="btn-close modal-close"><i class='bx bx-x'></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group flex-between" style="gap:8px;">
+                <input type="text" id="new-category-name" class="form-control" placeholder="New category name">
+                <button class="btn btn-primary" id="btn-add-category">Add</button>
+            </div>
+            <ul class="category-list mt-3" id="category-modal-list"
+                style="list-style:none; padding:0; display:flex; flex-direction:column; gap:8px;">
+                <!-- Cats injected here -->
+            </ul>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary modal-close">Done</button>
+        </div>
+    </div>
+</div>
+
+<!-- Notification Container -->
+<div id="toast-container" class="toast-container"></div>
+
+<!-- Scripts -->
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+</body>
+
+</html>
